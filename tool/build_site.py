@@ -401,7 +401,7 @@ if __name__ == '__main__':
     copy('web/favicon.png', 'favicon.png')
     copy('web/apple-touch-icon.png', 'apple-touch-icon.png')
     copy('web/icons/Icon-192.png', 'icons/Icon-192.png')
-    write('CNAME', 'habits.riverma.com\n')
+    write('CNAME', 'hibi.riverma.com\n')
     write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
     urls = ['/', '/ja/', '/privacy/', '/ja/privacy/', '/play/']
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
