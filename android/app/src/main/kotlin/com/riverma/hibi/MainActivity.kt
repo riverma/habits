@@ -1,4 +1,4 @@
-package com.riverma.habits
+package com.riverma.hibi
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -151,6 +151,8 @@ T = {
              ('Does it work offline?', 'Yes. After the first load the web app runs without a connection, and the phone apps never need one.'),
              ('Is it open source?', f'Yes, under the AGPL-3.0. The code is at <a href="{REPO}">github.com/riverma/habits</a>.'),
              ('Can I use the web app and the phone apps together? How do I sync my data?', 'Yes. Hibi doesn’t host any data, so there is no account to sync through. Choose Export backup in Settings on one device, send the file across, and choose Import backup on the other. Repeat whenever you want them to match.')],
+        play_q='Why isn’t Hibi on Google Play?',
+        play_a='Hibi is a free, open-source project, and I haven’t published it through Google Play. Instead the signed APK is attached to each release on GitHub, and you can check it yourself (see below). To install it, Android will ask you to allow installs from your browser or file manager. If Hibi comes to Google Play later, this page will say so.',
         verify_q='How do I verify the Android download?',
         verify_a='Check the file: run <code>shasum -a 256 Hibi.apk</code> and compare it with the checksum in the release notes. Check who signed it: run <code>apksigner verify --print-certs Hibi.apk</code> and confirm the SHA-256 digest is <code>{fp}</code>. This signer never changes between releases.',
         foot_by='Made by <a href="https://github.com/riverma">Rishi Verma</a>',
@@ -198,6 +200,8 @@ T = {
              ('オフラインで使えますか？', 'はい。ウェブ版は初回の読み込み後は接続なしで動作し、スマートフォン版は接続を必要としません。'),
              ('オープンソースですか？', f'はい。AGPL-3.0 で公開しています。コードは <a href="{REPO}">github.com/riverma/habits</a> にあります。'),
              ('ウェブ版とスマートフォン版を併用できますか？データはどう同期しますか？', 'はい。Hibi はデータを保管しないため、同期用のアカウントはありません。片方の端末で設定の「バックアップを書き出す」を選び、ファイルをもう一方に送って「バックアップを読み込む」を選んでください。揃えたいときに繰り返します。')],
+        play_q='Google Play で配布しないのはなぜですか？',
+        play_a='Hibi は無料のオープンソースプロジェクトで、Google Play では公開していません。代わりに、署名済みの APK を GitHub の各リリースに添付しています。本物かどうかはご自身で確認できます（下記参照）。インストールの際、Android がブラウザやファイル管理アプリからのインストールを許可するか尋ねます。今後 Google Play で公開する場合は、このページでお知らせします。',
         verify_q='Android 版が本物か確認するには？',
         verify_a='ファイルの確認: <code>shasum -a 256 Hibi.apk</code> を実行し、リリースノートのチェックサムと比べます。署名者の確認: <code>apksigner verify --print-certs Hibi.apk</code> を実行し、SHA-256 ダイジェストが <code>{fp}</code> であることを確かめます。この署名者はリリースが変わっても同じです。',
         foot_by='作者: <a href="https://github.com/riverma">Rishi Verma</a>',
@@ -334,6 +338,7 @@ def landing(lang):
     how = ''.join(f'<li>{x}</li>' for x in t['how'])
     faq_items = list(t['faq'])
     if APK_FP:
+        faq_items.append((t['play_q'], t['play_a']))
         faq_items.append((t['verify_q'], t['verify_a'].replace('{fp}', APK_FP)))
     faq = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faq_items)
     why = ''.join(f'<p>{p}</p>' for p in t['why'])
