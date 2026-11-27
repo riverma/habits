@@ -2,7 +2,7 @@
 /// language is `S.lang`; the store sets it from the saved choice.
 library;
 
-const appVersion = '2.0.0';
+const appVersion = '2.0.1';
 const sourceUrl = 'https://github.com/riverma/habits';
 const siteOrigin = 'https://hibi.riverma.com';
 
@@ -144,6 +144,7 @@ class S {
   static String get privacyRow =>
       _t('Privacy policy', 'プライバシーポリシー', 'Puraibashī porishī');
   static String get websiteRow => _t('Website', 'ウェブサイト', 'Uebusaito');
+  static String get sections => _t('Sections', 'セクション', 'Sekushon');
   static String get habitConfig =>
       _t('Habit configuration', '習慣の設定', 'Shūkan no settei');
   static String get statsTitle => _t('Statistics', '統計', 'Tōkei');

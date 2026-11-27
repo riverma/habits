@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-11-27
+
+### Changed
+- Settings opens with a quick-navigation bar (Habit configuration, Appearance, About, Backup) that jumps to each section.
+- Habit configuration is now the first section of Settings, so adding a habit is easy to find on a fresh install.
+
 ## [2.0.0] - 2026-11-26
 
 ### Added
@@ -29,7 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - This is a major release because the app was rewritten from scratch (new name, design and stack), not because data changed.
 - Backups (`riverma-habits-*.json`, version 1) import and export unchanged, and the web version reads data saved by the earlier static app.
 
-[Unreleased]: https://github.com/riverma/habits/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/riverma/habits/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/riverma/habits/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/riverma/habits/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/riverma/habits/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/riverma/habits/releases/tag/v1.0.0

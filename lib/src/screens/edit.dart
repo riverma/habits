@@ -30,6 +30,9 @@ class _EditScreenState extends State<EditScreen> {
   String? _notice;
   InkGlyph _noticeGlyph = InkGlyph.check;
   final _exportKey = GlobalKey();
+  final _keys = {
+    for (final k in ['habits', 'appearance', 'about', 'backup']) k: GlobalKey(),
+  };
 
   void _say(String message, {bool error = false}) => setState(() {
     _notice = message;
@@ -91,8 +94,57 @@ class _EditScreenState extends State<EditScreen> {
         return InkPage(
           title: S.editTitle,
           onBack: () => Navigator.of(context).pop(),
+          subHeader: _SectionNav(
+            items: [
+              (S.habitConfig, _keys['habits']!),
+              (S.appearance, _keys['appearance']!),
+              (S.information, _keys['about']!),
+              (S.backup, _keys['backup']!),
+            ],
+          ),
           children: [
-            Semantics(header: true, child: Text(S.appearance, style: t.h2)),
+            KeyedSubtree(key: _keys['habits'], child: Semantics(header: true, child: Text(S.habitConfig, style: t.h2))),
+            const SizedBox(height: InkSpace.s3),
+            if (habits.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: InkSpace.s5),
+                child: Text(
+                  S.addFirst,
+                  textAlign: TextAlign.center,
+                  style: t.body.copyWith(color: p.secondary),
+                ),
+              ),
+            for (var i = 0; i < habits.length; i++) ...[
+              _HabitEditor(
+                key: ValueKey(habits[i].id),
+                store: store,
+                habit: habits[i],
+                first: i == 0,
+                last: i == habits.length - 1,
+                autofocus: habits[i].id == _focusId,
+                confirming: _confirmDeleteId == habits[i].id,
+                onAskDelete: () =>
+                    setState(() => _confirmDeleteId = habits[i].id),
+                onCancelDelete: () => setState(() => _confirmDeleteId = null),
+                onDelete: () {
+                  store.deleteHabit(habits[i].id);
+                  setState(() => _confirmDeleteId = null);
+                },
+              ),
+              const SizedBox(height: InkSpace.s3),
+            ],
+            InkButton(
+              label: S.addHabit,
+              glyph: InkGlyph.plus,
+              kind: InkButtonKind.primary,
+              wide: true,
+              onPressed: () {
+                final h = store.addHabit();
+                setState(() => _focusId = h.id);
+              },
+            ),
+            const SizedBox(height: InkSpace.s6),
+            KeyedSubtree(key: _keys['appearance'], child: Semantics(header: true, child: Text(S.appearance, style: t.h2))),
             const SizedBox(height: InkSpace.s3),
             Wrap(
               spacing: InkSpace.s2,
@@ -141,7 +193,8 @@ class _EditScreenState extends State<EditScreen> {
               onChanged: store.setShowGrid,
             ),
             const SizedBox(height: InkSpace.s6),
-            Semantics(header: true, child: Text(S.information, style: t.h2)),
+            const SizedBox(height: InkSpace.s6),
+            KeyedSubtree(key: _keys['about'], child: Semantics(header: true, child: Text(S.information, style: t.h2))),
             const SizedBox(height: InkSpace.s2),
             _InfoRow(S.appVersionLabel, appVersion),
             _InfoRow(S.licenseLabel, S.license, url: S.licenseUrl),
@@ -154,7 +207,7 @@ class _EditScreenState extends State<EditScreen> {
             _InfoRow(S.websiteRow, 'hibi.riverma.com', url: S.websiteUrl),
             const InkRule(),
             const SizedBox(height: InkSpace.s6),
-            Semantics(header: true, child: Text(S.backup, style: t.h2)),
+            KeyedSubtree(key: _keys['backup'], child: Semantics(header: true, child: Text(S.backup, style: t.h2))),
             const SizedBox(height: InkSpace.s2),
             Text(S.backupBlurb, style: t.body),
             const SizedBox(height: InkSpace.s3),
@@ -199,47 +252,6 @@ class _EditScreenState extends State<EditScreen> {
                 ],
               ),
             ],
-            const SizedBox(height: InkSpace.s6),
-            Semantics(header: true, child: Text(S.habitConfig, style: t.h2)),
-            const SizedBox(height: InkSpace.s3),
-            if (habits.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: InkSpace.s5),
-                child: Text(
-                  S.addFirst,
-                  textAlign: TextAlign.center,
-                  style: t.body.copyWith(color: p.secondary),
-                ),
-              ),
-            for (var i = 0; i < habits.length; i++) ...[
-              _HabitEditor(
-                key: ValueKey(habits[i].id),
-                store: store,
-                habit: habits[i],
-                first: i == 0,
-                last: i == habits.length - 1,
-                autofocus: habits[i].id == _focusId,
-                confirming: _confirmDeleteId == habits[i].id,
-                onAskDelete: () =>
-                    setState(() => _confirmDeleteId = habits[i].id),
-                onCancelDelete: () => setState(() => _confirmDeleteId = null),
-                onDelete: () {
-                  store.deleteHabit(habits[i].id);
-                  setState(() => _confirmDeleteId = null);
-                },
-              ),
-              const SizedBox(height: InkSpace.s3),
-            ],
-            InkButton(
-              label: S.addHabit,
-              glyph: InkGlyph.plus,
-              kind: InkButtonKind.primary,
-              wide: true,
-              onPressed: () {
-                final h = store.addHabit();
-                setState(() => _focusId = h.id);
-              },
-            ),
           ],
         );
       },
@@ -424,6 +436,42 @@ class _InfoRow extends StatelessWidget {
             builder: (context, pressed) => row,
           ),
       ],
+    );
+  }
+}
+
+/// A horizontal row of chips that scroll the page to a section.
+class _SectionNav extends StatelessWidget {
+  const _SectionNav({required this.items});
+  final List<(String, GlobalKey)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: S.sections,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: InkSpace.s4,
+          vertical: InkSpace.s3,
+        ),
+        child: Row(
+          children: [
+            for (final (label, key) in items) ...[
+              InkChip(
+                label: label,
+                chosen: false,
+                onPressed: () {
+                  final c = key.currentContext;
+                  if (c != null) Scrollable.ensureVisible(c);
+                },
+              ),
+              const SizedBox(width: InkSpace.s2),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

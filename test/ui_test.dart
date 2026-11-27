@@ -33,6 +33,11 @@ Future<HabitStore> pumpApp(
 
 String fixture() => File('test/fixtures/backup_v1.json').readAsStringSync();
 
+final pageScroll = find.descendant(
+  of: find.byType(SingleChildScrollView).last,
+  matching: find.byType(Scrollable),
+).first;
+
 void main() {
   testWidgets('empty state, then add a habit in Edit', (tester) async {
     final store = await pumpApp(tester);
@@ -43,7 +48,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Add habit'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: pageScroll,
     );
     await tester.pump();
     await tester.tap(find.text('Add habit'));
@@ -55,10 +60,10 @@ void main() {
     await tester.scrollUntilVisible(
       find.bySemanticsLabel('Increase goal'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: pageScroll,
     );
     await tester.ensureVisible(find.bySemanticsLabel('Increase goal'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Increase goal'));
     await tester.pump();
     expect(store.data.habits.single.minimum, 2);
@@ -120,7 +125,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Delete'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: pageScroll,
     );
     await tester.pump();
     await tester.tap(find.text('Delete').first);
@@ -213,6 +218,33 @@ void main() {
       findsOneWidget,
     );
     final _ = HabitData(); // model is importable from tests
+  });
+
+  testWidgets('Settings nav lists the sections, habits first', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.bySemanticsLabel('Settings'));
+    await tester.pump();
+    for (final label in [
+      'Habit configuration',
+      'Appearance',
+      'About',
+      'Backup',
+    ]) {
+      expect(find.text(label), findsWidgets);
+    }
+    final habitsY = tester.getTopLeft(find.text('Habit configuration').last).dy;
+    final appearanceY = tester.getTopLeft(find.text('Appearance').last).dy;
+    expect(habitsY, lessThan(appearanceY));
+    // Jump to Backup via the nav chip.
+    await tester.ensureVisible(find.text('Backup').first);
+    await tester.pump();
+    await tester.tap(find.text('Backup').first);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(find.text('Backup').last).dy,
+      lessThan(844), // scrolled into view (the page ends before the top)
+    );
   });
 
   testWidgets('Japanese mode translates and persists', (tester) async {
