@@ -20,6 +20,7 @@ enum InkGlyph {
   down,
   plus,
   minus,
+  grip,
 }
 
 Path _path(InkGlyph g) {
@@ -102,6 +103,15 @@ Path _path(InkGlyph g) {
       p
         ..moveTo(5, 12)
         ..lineTo(19, 12);
+    case InkGlyph.grip:
+      // Three bars: the usual "drag me" handle.
+      p
+        ..moveTo(5, 7)
+        ..lineTo(19, 7)
+        ..moveTo(5, 12)
+        ..lineTo(19, 12)
+        ..moveTo(5, 17)
+        ..lineTo(19, 17);
   }
   return p;
 }

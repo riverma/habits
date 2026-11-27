@@ -31,6 +31,14 @@ Future<HabitStore> pumpApp(
   return store;
 }
 
+/// Opens one habit's editor via the header's Edit habits page.
+Future<void> openHabitEditor(WidgetTester tester, String name) async {
+  await tester.tap(find.bySemanticsLabel('Edit habits'));
+  await tester.pump();
+  await tester.tap(find.bySemanticsLabel('Edit $name'));
+  await tester.pump();
+}
+
 String fixture() => File('test/fixtures/backup_v1.json').readAsStringSync();
 
 final pageScroll = find.descendant(
@@ -39,29 +47,21 @@ final pageScroll = find.descendant(
 ).first;
 
 void main() {
-  testWidgets('empty state, then add a habit in Edit', (tester) async {
+  testWidgets('empty state, add a habit from the checklist, edit it', (
+    tester,
+  ) async {
     final store = await pumpApp(tester);
     expect(find.text('No habits yet.'), findsOneWidget);
+    expect(find.text('Tap Add habit below to start.'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Settings'));
-    await tester.pump();
-    await tester.scrollUntilVisible(
-      find.text('Add habit'),
-      300,
-      scrollable: pageScroll,
-    );
-    await tester.pump();
     await tester.tap(find.text('Add habit'));
     await tester.pump();
+    // The habit exists at once and its editor is open.
     expect(store.data.habits.length, 1);
+    expect(find.text('Edit habit'), findsOneWidget);
     await tester.enterText(find.byType(EditableText).first, 'Walk');
     expect(store.data.habits.single.name, 'Walk');
 
-    await tester.scrollUntilVisible(
-      find.bySemanticsLabel('Increase goal'),
-      300,
-      scrollable: pageScroll,
-    );
     await tester.ensureVisible(find.bySemanticsLabel('Increase goal'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Increase goal'));
@@ -72,6 +72,11 @@ void main() {
     await tester.pump();
     expect(find.text('Walk'), findsOneWidget);
     expect(find.text('0 / 2'), findsOneWidget);
+    expect(find.text('Add habit'), findsOneWidget);
+
+    // The header's edit page lists it and reopens the editor.
+    await openHabitEditor(tester, 'Walk');
+    expect(find.text('Edit habit'), findsOneWidget);
   });
 
   testWidgets('tap adds, long-press subtracts, goal reached shows', (
@@ -120,14 +125,9 @@ void main() {
     final h = store.addHabit(name: 'Gone');
     store.increment(h.id);
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel('Settings'));
-    await tester.pump();
-    await tester.scrollUntilVisible(
-      find.text('Delete'),
-      300,
-      scrollable: pageScroll,
-    );
-    await tester.pump();
+    await openHabitEditor(tester, 'Gone');
+    await tester.ensureVisible(find.text('Delete').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Delete').first);
     await tester.pump();
     expect(find.textContaining('Past history will remain'), findsOneWidget);
@@ -137,11 +137,13 @@ void main() {
     await tester.tap(find.text('Delete').first);
     await tester.pump();
     await tester.ensureVisible(find.text('Delete').last);
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Delete').last);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(store.data.habits, isEmpty);
     expect(store.data.days[store.viewedDate]!.containsKey(h.id), isTrue);
+    // Back on the checklist.
+    expect(find.text('No habits yet.'), findsOneWidget);
   });
 
   testWidgets('stats screen renders for a real backup', (tester) async {
@@ -176,9 +178,9 @@ void main() {
             seed: {habitsStorageKey: fixture()},
             today: '2026-05-01',
           );
-          for (final label in [null, 'Statistics', 'Settings']) {
+          for (final label in [null, 'Statistics', 'Edit habits', 'Settings']) {
             if (label != null) {
-              if (label == 'Settings') {
+              if (label == 'Edit habits' || label == 'Settings') {
                 await tester.tap(find.bySemanticsLabel('Back'));
                 await tester.pump();
               }
@@ -206,6 +208,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('history grid under a habit shows the caption and legend', (
+    tester,
+  ) async {
+    final store = await pumpApp(tester);
+    store.addHabit(name: 'Read');
+    store.setShowGrid(true);
+    await tester.pump();
+    expect(find.text('last 10 weeks'), findsOneWidget);
+    for (final k in ['goal met', 'goal missed', 'no entry']) {
+      expect(find.text(k), findsOneWidget);
+    }
+  });
+
   testWidgets('goal-reached count cell has an accessible description', (
     tester,
   ) async {
@@ -220,31 +235,94 @@ void main() {
     final _ = HabitData(); // model is importable from tests
   });
 
-  testWidgets('Settings nav lists the sections, habits first', (tester) async {
+  testWidgets('Settings has no habit editing or nav bar', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.bySemanticsLabel('Settings'));
     await tester.pump();
-    for (final label in [
-      'Habit configuration',
-      'Appearance',
-      'About',
-      'Backup',
-    ]) {
-      expect(find.text(label), findsWidgets);
+    for (final label in ['Appearance', 'About', 'Backup']) {
+      expect(find.text(label), findsOneWidget);
     }
-    final habitsY = tester.getTopLeft(find.text('Habit configuration').last).dy;
-    final appearanceY = tester.getTopLeft(find.text('Appearance').last).dy;
-    expect(habitsY, lessThan(appearanceY));
-    // Jump to Backup via the nav chip.
-    await tester.ensureVisible(find.text('Backup').first);
+    expect(find.text('Habit configuration'), findsNothing);
+    expect(find.text('Add habit'), findsNothing);
+    // Order: Appearance, Backup, then About at the bottom.
+    double y(String t) => tester.getTopLeft(find.text(t)).dy;
+    expect(y('Appearance'), lessThan(y('Backup')));
+    expect(y('Backup'), lessThan(y('About')));
+  });
+
+  testWidgets('Save closes the habit editor', (tester) async {
+    final store = await pumpApp(tester);
+    final h = store.addHabit(name: 'Read');
     await tester.pump();
-    await tester.tap(find.text('Backup').first);
+    await openHabitEditor(tester, 'Read');
+    expect(find.text('Up'), findsNothing); // moving lives on the edit page
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit habit'), findsNothing);
+    expect(find.text('Edit habits'), findsWidgets); // back on the list page
+    expect(store.data.habits.single.id, h.id);
+  });
+
+  testWidgets('no pencil on checklist rows; header opens the edit page', (
+    tester,
+  ) async {
+    final store = await pumpApp(tester);
+    store.addHabit(name: 'A');
     await tester.pump();
-    expect(tester.takeException(), isNull);
-    expect(
-      tester.getTopLeft(find.text('Backup').last).dy,
-      lessThan(844), // scrolled into view (the page ends before the top)
+    expect(find.bySemanticsLabel('Edit A'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Edit habits'));
+    await tester.pump();
+    expect(find.bySemanticsLabel('Edit A'), findsOneWidget);
+    expect(find.textContaining('Drag the handle'), findsOneWidget);
+    expect(find.textContaining('Tick habits to do bulk operations'), findsOneWidget);
+    expect(find.text('Edit'), findsOneWidget);
+  });
+
+  testWidgets('edit page: drag to reorder', (tester) async {
+    final store = await pumpApp(tester);
+    store.addHabit(name: 'A');
+    store.addHabit(name: 'B');
+    store.addHabit(name: 'C');
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Edit habits'));
+    await tester.pump();
+    final handle = find.byType(ReorderableDragStartListener).first;
+    await tester.timedDrag(
+      handle,
+      const Offset(0, 130),
+      const Duration(milliseconds: 400),
     );
+    await tester.pumpAndSettle();
+    expect(store.data.habits.map((h) => h.name).toList(), ['B', 'C', 'A']);
+  });
+
+  testWidgets('edit page: bulk remove asks first', (tester) async {
+    final store = await pumpApp(tester);
+    final a = store.addHabit(name: 'A');
+    store.addHabit(name: 'B');
+    store.addHabit(name: 'C');
+    store.increment(a.id);
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Edit habits'));
+    await tester.pump();
+    // Nothing selected: Remove is disabled.
+    await tester.tap(find.text('Remove'));
+    await tester.pump();
+    expect(find.textContaining('Past history'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Select: A'));
+    await tester.tap(find.bySemanticsLabel('Select: C'));
+    await tester.pump();
+    expect(find.text('2 selected'), findsOneWidget);
+    await tester.tap(find.text('Remove'));
+    await tester.pump();
+    expect(find.textContaining('Remove 2 habits?'), findsOneWidget);
+    expect(store.data.habits.length, 3);
+    await tester.tap(find.text('Remove').first); // the confirmation's button
+    await tester.pump();
+    expect(store.data.habits.map((h) => h.name).toList(), ['B']);
+    expect(store.data.days[store.viewedDate]!.containsKey(a.id), isTrue);
   });
 
   testWidgets('Japanese mode translates and persists', (tester) async {

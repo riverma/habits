@@ -154,3 +154,11 @@ extension InkSuccess on InkPalette {
   Color get onSuccess =>
       night ? const Color(0xFF111111) : const Color(0xFFEEEEEE);
 }
+
+/// A faded red for destructive actions (kept muted, like the green).
+extension InkDanger on InkPalette {
+  Color get danger =>
+      night ? const Color(0xFFE0A0A0) : const Color(0xFF9A4040);
+  Color get onDanger =>
+      night ? const Color(0xFF111111) : const Color(0xFFF4F4F4);
+}

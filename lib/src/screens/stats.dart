@@ -124,48 +124,9 @@ class _HabitStatsCard extends StatelessWidget {
           ),
           const InkRule(),
           const SizedBox(height: InkSpace.s3),
-          Text(S.last10Weeks, style: t.caption),
-          const SizedBox(height: InkSpace.s2),
-          Heatmap(data: store.data, habit: habit, today: store.today),
-          const SizedBox(height: InkSpace.s3),
-          Wrap(
-            spacing: InkSpace.s4,
-            runSpacing: InkSpace.s1,
-            children: [
-              _Key(p.success, null, S.legendMet),
-              _Key(p.mark, null, S.legendMissed),
-              _Key(null, p.rule, S.legendNone),
-            ],
-          ),
+          HeatmapPanel(data: store.data, habit: habit, today: store.today),
         ],
       ),
-    );
-  }
-}
-
-class _Key extends StatelessWidget {
-  const _Key(this.fill, this.edge, this.label);
-  final Color? fill, edge;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = InkType(Ink.of(context));
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: fill,
-            border: edge == null ? null : Border.all(color: edge!),
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: InkSpace.s2),
-        Flexible(child: Text(label, style: t.caption)),
-      ],
     );
   }
 }

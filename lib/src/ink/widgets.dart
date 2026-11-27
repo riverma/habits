@@ -218,7 +218,7 @@ class _InkPressableState extends State<InkPressable> {
 
 // -------------------------------------------------------------- buttons ----
 
-enum InkButtonKind { normal, primary, quiet }
+enum InkButtonKind { normal, primary, quiet, danger }
 
 class InkButton extends StatelessWidget {
   const InkButton({
@@ -244,11 +244,19 @@ class InkButton extends StatelessWidget {
       onTap: onPressed,
       builder: (context, pressed) {
         final primary = kind == InkButtonKind.primary;
+        final danger = kind == InkButtonKind.danger;
         // Pressed is a pure inversion of the resting state.
         final inverted = primary ? !pressed : pressed;
-        final fill = inverted ? p.selected : (primary ? p.canvas : null);
+        // Danger rests filled in faded red; pressed inverts to an outline.
+        final fill = danger
+            ? (pressed ? p.canvas : p.danger)
+            : inverted
+            ? p.selected
+            : (primary ? p.canvas : null);
         final fg = !enabled
             ? p.secondary
+            : danger
+            ? (pressed ? p.danger : p.onDanger)
             : inverted
             ? p.onSelected
             : p.body;
@@ -267,7 +275,7 @@ class InkButton extends StatelessWidget {
           fill: enabled && kind != InkButtonKind.quiet || pressed ? fill : null,
           edge: kind == InkButtonKind.quiet && !pressed && enabled
               ? const Color(0x00000000)
-              : p.border,
+              : (danger && enabled ? p.danger : p.border),
           dashed: !enabled,
           padding: const EdgeInsets.symmetric(
             horizontal: InkSpace.s4,
@@ -628,6 +636,25 @@ class _InkFieldState extends State<InkField> {
           Text(widget.hint!, style: t.caption),
         ],
       ],
+    );
+  }
+}
+
+/// A square checkbox; the whole row it sits in is the tap target.
+class InkCheckbox extends StatelessWidget {
+  const InkCheckbox({super.key, required this.checked});
+  final bool checked;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Ink.of(context);
+    return InkBox(
+      fill: checked ? p.selected : null,
+      edge: p.border,
+      constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+      child: checked
+          ? Center(child: InkIcon(InkGlyph.check, color: p.onSelected, size: 20))
+          : null,
     );
   }
 }

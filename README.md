@@ -61,11 +61,12 @@ It is written in Flutter, so one codebase builds the website, the iOS app and th
 
 ### Usage Examples
 
-* Add habits under Habit configuration in Settings (the gear icon), give each a daily goal, then return and tap a habit's count box to log it. Long-press, or use the undo button, to take one back.
-* Open the chart icon for statistics. Turn on the history grid in Settings → Appearance to see it under every habit.
-* Settings → Appearance also has the theme and the language (English, 日本語, Rōmaji).
+* Press **Add habit** at the bottom of the main page, name it and give it a daily goal, then **Save**. Back on the checklist, tap a habit's count box to log it. Long-press, or use the undo button, to take one back.
+* The pencil icon opens **Edit habits**: drag the handle to reorder, tick habits and press **Remove** to remove several at once (it asks first, and past history stays in your data), or tap a habit to change its name, note or goal.
+* The chart icon opens statistics. Turn on the history grid in Settings → Appearance to see it, with a legend, under every habit.
+* The gear icon opens Settings: Appearance (theme, language, full-range contrast, history grid), Backup, and About (version, license, source, privacy policy, website).
 * Settings → Backup: **Export backup** saves `riverma-habits-YYYY-MM-DD.json`; **Import backup** restores one (it asks before replacing your data).
-* Opening the web app with `#edit` or `#stats` jumps straight to that screen.
+* Opening the web app with `#edit` (Edit habits) or `#stats` jumps straight to that screen.
 
 ### Build Instructions
 

@@ -15,7 +15,6 @@ class InkPage extends StatelessWidget {
     this.onBack,
     this.actions = const [],
     this.bottom,
-    this.subHeader,
   });
   final String title;
   final VoidCallback? onBack;
@@ -23,8 +22,7 @@ class InkPage extends StatelessWidget {
   final List<Widget> children;
   final Widget? bottom;
 
-  /// Pinned under the header rule (e.g. a section navigator).
-  final Widget? subHeader;
+
 
   static const maxWidth = 640.0;
 
@@ -81,7 +79,6 @@ class InkPage extends StatelessWidget {
                   ),
                 ),
                 const InkRule(strong: true),
-                if (subHeader != null) ...[subHeader!, const InkRule()],
                 Expanded(
                   // A plain scroll view (not a lazy list) so every child is
                   // built and a section can always be scrolled to.

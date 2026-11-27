@@ -10,6 +10,8 @@ import '../ink/tokens.dart';
 import '../ink/widgets.dart';
 import '../strings.dart';
 import 'edit.dart';
+import 'habit_edit.dart';
+import 'habits_edit.dart';
 import 'page.dart';
 import 'stats.dart';
 
@@ -37,17 +39,27 @@ class ChecklistScreen extends StatelessWidget {
             InkIconButton(
               glyph: InkGlyph.stats,
               label: S.statsLabel,
-              onPressed: () =>
-                  Navigator.of(context)
-                      .push(inkRoute((_) => StatsScreen(store: store))),
+              onPressed: () => Navigator.of(
+                context,
+              ).push(inkRoute((_) => StatsScreen(store: store))),
+            ),
+            InkIconButton(
+              glyph: InkGlyph.pen,
+              quiet: true,
+              label: S.editMenuLabel,
+              onPressed: habits.isEmpty
+                  ? null
+                  : () => Navigator.of(
+                      context,
+                    ).push(inkRoute((_) => HabitsEditScreen(store: store))),
             ),
             InkIconButton(
               glyph: InkGlyph.gear,
               quiet: true,
               label: S.editLabel,
-              onPressed: () =>
-                  Navigator.of(context)
-                      .push(inkRoute((_) => EditScreen(store: store))),
+              onPressed: () => Navigator.of(
+                context,
+              ).push(inkRoute((_) => EditScreen(store: store))),
             ),
           ],
           children: [
@@ -95,6 +107,21 @@ class ChecklistScreen extends StatelessWidget {
                   ),
                 ),
             ],
+            const SizedBox(height: InkSpace.s4),
+            InkButton(
+              label: S.addHabit,
+              glyph: InkGlyph.plus,
+              kind: InkButtonKind.primary,
+              wide: true,
+              onPressed: () {
+                // The habit exists straight away; its editor opens with the
+                // name field focused.
+                final h = store.addHabit();
+                Navigator.of(context).push(
+                  inkRoute((_) => HabitEditScreen(store: store, habitId: h.id)),
+                );
+              },
+            ),
           ],
         );
       },
@@ -196,7 +223,30 @@ class _HabitRow extends StatelessWidget {
                   const SizedBox(width: InkSpace.s3),
                   SizedBox(
                     width: countW,
-                    child: InkPressable(
+                    child: _countBox(p, t, n, passed, name),
+                  ),
+                ],
+              );
+            },
+          ),
+          if (store.showGrid) ...[
+            const SizedBox(height: InkSpace.s3),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: HeatmapPanel(
+                data: store.data,
+                habit: habit,
+                today: store.today,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _countBox(InkPalette p, InkType t, int n, bool passed, String name) {
+    return InkPressable(
                       // Tap adds one. Long-press (or Backspace/Delete) subtracts.
                       onTap: () => store.increment(habit.id),
                       onLongPress: n > 0
@@ -247,25 +297,6 @@ class _HabitRow extends StatelessWidget {
                           ),
                         );
                       },
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-          if (store.showGrid) ...[
-            const SizedBox(height: InkSpace.s3),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Heatmap(
-                data: store.data,
-                habit: habit,
-                today: store.today,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
+                    );
   }
 }

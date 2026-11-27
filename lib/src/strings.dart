@@ -2,7 +2,7 @@
 /// language is `S.lang`; the store sets it from the saved choice.
 library;
 
-const appVersion = '2.0.1';
+const appVersion = '2.1.0';
 const sourceUrl = 'https://github.com/riverma/habits';
 const siteOrigin = 'https://hibi.riverma.com';
 
@@ -50,17 +50,50 @@ class S {
   static String get noHabits =>
       _t('No habits yet.', 'まだ習慣がありません。', 'Mada shūkan ga arimasen.');
   static String get noHabitsHint => _t(
-    'Use Settings to add your first.',
-    '設定から最初の習慣を追加しましょう。',
-    'Settei kara saisho no shūkan o tsuika shimashō.',
+    'Tap Add habit below to start.',
+    '下の「習慣を追加」から始めましょう。',
+    'Shita no “Shūkan o tsuika” kara hajimemashō.',
   );
+  static String get editHabitsTitle =>
+      _t('Edit habits', '習慣を編集', 'Shūkan o henshū');
+  static String get editHabitsHint => _t(
+    'Drag the handle to reorder. Tick habits to do bulk operations. Tap a name to edit it.',
+    'ハンドルをドラッグして並べ替えます。習慣にチェックを入れるとまとめて操作できます。名前をタップすると編集できます。',
+    'Handoru o doraggu shite narabekaemasu. Shūkan ni chekku o ireru to matomete sōsa dekimasu. Namae o tappu suru to henshū dekimasu.',
+  );
+  static String get editWord => _t('Edit', '編集', 'Henshū');
+  static String goalPerDay(int n) => _t(
+    'Goal $n a day',
+    '1日$n回',
+    'Ichinichi $n-kai',
+  );
+  static String get editMenuLabel =>
+      _t('Edit habits', '習慣を整理', 'Shūkan o seiri');
+  static String get removeOption => _t('Remove', '削除', 'Sakujo');
+  static String get save => _t('Save', '保存', 'Hozon');
+  static String selectedCount(int n) => _t(
+    '$n selected',
+    '$n件を選択中',
+    '$n-ken o sentaku-chū',
+  );
+  static String moveHandleLabel(String name) =>
+      _t('Move $name', '$nameを移動', '$name o idō');
+  static String selectLabel(String name, bool on) => _t(
+    '${on ? 'Selected' : 'Select'}: $name',
+    '${on ? '選択中' : '選択'}: $name',
+    '${on ? 'Sentaku-chū' : 'Sentaku'}: $name',
+  );
+  static String confirmRemove(int n) => _t(
+    'Remove ${n == 1 ? '1 habit' : '$n habits'}? Past history will remain in your data file but be hidden from stats.',
+    '$n件の習慣を削除しますか？過去の記録はデータに残りますが、統計には表示されません。',
+    '$n-ken no shūkan o sakujo shimasu ka? Kako no kiroku wa dēta ni nokorimasu ga, tōkei ni wa hyōji saremasen.',
+  );
+  static String get editHabitTitle =>
+      _t('Edit habit', '習慣を編集', 'Shūkan o henshū');
+  static String editHabitLabel(String name) =>
+      _t('Edit $name', '$nameを編集', '$name o henshū');
   static String get unnamed => _t('(unnamed)', '（名前なし）', '(namae nashi)');
   static String get editTitle => _t('Settings', '設定', 'Settei');
-  static String get addFirst => _t(
-    'Add your first habit below.',
-    '最初の習慣を追加しましょう。',
-    'Saisho no shūkan o tsuika shimashō.',
-  );
   static String get habitName => _t('Habit name', '習慣の名前', 'Shūkan no namae');
   static String get habitNote =>
       _t('When or trigger (optional)', 'いつ・きっかけ（任意）', 'Itsu・kikkake (nin’i)');
@@ -144,9 +177,6 @@ class S {
   static String get privacyRow =>
       _t('Privacy policy', 'プライバシーポリシー', 'Puraibashī porishī');
   static String get websiteRow => _t('Website', 'ウェブサイト', 'Uebusaito');
-  static String get sections => _t('Sections', 'セクション', 'Sekushon');
-  static String get habitConfig =>
-      _t('Habit configuration', '習慣の設定', 'Shūkan no settei');
   static String get statsTitle => _t('Statistics', '統計', 'Tōkei');
   static String get statsEmpty => _t(
     'No tracked days yet. Tap a count on the checklist to start recording. Only days where you actually log something count toward these stats.',

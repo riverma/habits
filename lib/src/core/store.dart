@@ -172,6 +172,25 @@ class HabitStore extends ChangeNotifier {
     _save();
   }
 
+  /// Drag-and-drop reorder; [newIndex] is the final position.
+  void reorderHabit(int oldIndex, int newIndex) {
+    if (oldIndex == newIndex ||
+        oldIndex < 0 ||
+        oldIndex >= data.habits.length ||
+        newIndex < 0 ||
+        newIndex >= data.habits.length) {
+      return;
+    }
+    data.habits.insert(newIndex, data.habits.removeAt(oldIndex));
+    _save();
+  }
+
+  /// Removes several habits at once. Their past counts stay in the data.
+  void deleteHabits(Set<String> ids) {
+    data.habits.removeWhere((h) => ids.contains(h.id));
+    _save();
+  }
+
   void moveHabit(String id, int dir) {
     final i = data.habits.indexWhere((h) => h.id == id);
     if (i < 0) return;

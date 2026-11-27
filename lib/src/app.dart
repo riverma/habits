@@ -6,7 +6,7 @@ import 'core/store.dart';
 import 'ink/theme.dart';
 import 'ink/tokens.dart';
 import 'screens/checklist.dart';
-import 'screens/edit.dart';
+import 'screens/habits_edit.dart';
 import 'screens/page.dart';
 import 'screens/stats.dart';
 import 'strings.dart';
@@ -79,12 +79,12 @@ class _HabitsAppState extends State<HabitsApp> with WidgetsBindingObserver {
               child: DefaultTextStyle(style: InkType(p).ui, child: child!),
             ),
           ),
-          // Keeps the old web app's #edit and #stats links working. Any other
+          // Keeps the old web app's #edit (now the Edit habits page) and #stats links working. Any other
           // hash (such as #install) just opens the checklist.
           onGenerateInitialRoutes: (name) => [
             inkRoute((_) => ChecklistScreen(store: store)),
             if (name.contains('edit'))
-              inkRoute((_) => EditScreen(store: store)),
+              inkRoute((_) => HabitsEditScreen(store: store)),
             if (name.contains('stats'))
               inkRoute((_) => StatsScreen(store: store)),
           ],

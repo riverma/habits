@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-11-27
+
+### Added
+- **Add habit** button at the bottom of the main page. The new habit appears at once and its editor opens.
+- **Edit habits** page (the pencil in the header): drag the handle to reorder, tick habits and press **Remove** to remove several at once (with a confirmation), or tap a habit to edit its name, note and goal. The editor has an explicit **Save** button.
+- The per-habit history grid now has the "last 10 weeks" caption and the goal met / goal missed / no entry legend, like Statistics.
+
+### Changed
+- Habit management moved out of Settings, which now holds Appearance, Backup and About (in that order).
+- Days that haven't happened yet are left blank in the history grid instead of being drawn as a third colour.
+- Opening the web app with `#edit` now lands on the Edit habits page.
+- Faded red is used for destructive buttons (Remove).
+
+### Removed
+- The Settings quick-navigation bar from 2.0.1 (Settings is short enough now) and the per-habit Up/Down buttons (replaced by dragging).
+
 ## [2.0.1] - 2026-11-27
 
 ### Changed
@@ -35,7 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - This is a major release because the app was rewritten from scratch (new name, design and stack), not because data changed.
 - Backups (`riverma-habits-*.json`, version 1) import and export unchanged, and the web version reads data saved by the earlier static app.
 
-[Unreleased]: https://github.com/riverma/habits/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/riverma/habits/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/riverma/habits/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/riverma/habits/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/riverma/habits/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/riverma/habits/compare/v1.0.0...v1.0.1

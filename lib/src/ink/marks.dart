@@ -153,7 +153,7 @@ class _HeatPainter extends CustomPainter {
         );
         switch (cellState(data, habit, key, today)) {
           case HeatCell.future:
-            canvas.drawRRect(rect, fill..color = p.sunk);
+            break; // days that haven't happened are left blank
           case HeatCell.pass:
             canvas.drawRRect(rect, fill..color = p.success);
           case HeatCell.fail:
@@ -178,4 +178,69 @@ HeatCell cellState(HabitData data, Habit habit, String key, String today) {
         : HeatCell.fail;
   }
   return HeatCell.none;
+}
+
+/// The heatmap with its "last 10 weeks" caption and colour legend, used
+/// under each habit on the checklist and on the Statistics page.
+class HeatmapPanel extends StatelessWidget {
+  const HeatmapPanel({
+    super.key,
+    required this.data,
+    required this.habit,
+    required this.today,
+  });
+  final HabitData data;
+  final Habit habit;
+  final String today;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Ink.of(context);
+    final t = InkType(p);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(S.last10Weeks, style: t.caption),
+        const SizedBox(height: InkSpace.s2),
+        Heatmap(data: data, habit: habit, today: today),
+        const SizedBox(height: InkSpace.s3),
+        Wrap(
+          spacing: InkSpace.s4,
+          runSpacing: InkSpace.s1,
+          children: [
+            _Key(p.success, null, S.legendMet),
+            _Key(p.mark, null, S.legendMissed),
+            _Key(null, p.rule, S.legendNone),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Key extends StatelessWidget {
+  const _Key(this.fill, this.edge, this.label);
+  final Color? fill, edge;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = InkType(Ink.of(context));
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: fill,
+            border: edge == null ? null : Border.all(color: edge!),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: InkSpace.s2),
+        Flexible(child: Text(label, style: t.caption)),
+      ],
+    );
+  }
 }
