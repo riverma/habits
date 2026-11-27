@@ -28,9 +28,17 @@ cp "$HABITS_IOS_SIGNING" "$WORK/ios/Flutter/Signing.xcconfig"
 mkdir -p "$OUT"
 cp "$WORK"/build/ios/ipa/*.ipa "$OUT/Hibi.ipa"
 
-if unzip -p "$OUT/Hibi.ipa" 2>/dev/null | LC_ALL=C grep -aqE "/Users/|/home/[a-z]"; then
-  rm -f "$OUT/Hibi.ipa"
+# Debug symbols (Symbols/) record the build machine's package-cache paths and
+# are optional for App Store upload, so remove them.
+zip -qd "$OUT/Hibi.ipa" 'Symbols/*' >/dev/null 2>&1 || true
+
+# Scan the extracted contents (a streamed scan can silently miss data).
+SCAN="$(mktemp -d)"
+unzip -q "$OUT/Hibi.ipa" -d "$SCAN"
+if grep -rlaE "/Users/|/home/[a-z]" "$SCAN" >/dev/null; then
+  rm -rf "$SCAN" "$OUT/Hibi.ipa"
   echo "The IPA contains a user path. IPA deleted." >&2
   exit 1
 fi
+rm -rf "$SCAN"
 echo "OK: $OUT/Hibi.ipa"

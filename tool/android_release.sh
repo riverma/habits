@@ -61,9 +61,12 @@ if [ "$GOT" != "$EXPECT" ]; then
 fi
 
 # Scan the artefact for personal paths.
-if unzip -p "$APK" 2>/dev/null | LC_ALL=C grep -aqE "/Users/|/home/[a-z]"; then
-  rm -f "$APK" "$APK.sha256"
+SCAN="$(mktemp -d)"
+unzip -qo "$APK" -d "$SCAN"
+if grep -rlaE "/Users/|/home/[a-z]" "$SCAN" >/dev/null; then
+  rm -rf "$SCAN" "$APK" "$APK.sha256"
   echo "The APK contains a user path. APK deleted." >&2
   exit 1
 fi
+rm -rf "$SCAN"
 echo "OK: $APK"; cat "$OUT/$APP.apk.sha256"; echo "signer: $GOT"
