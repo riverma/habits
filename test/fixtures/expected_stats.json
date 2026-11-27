@@ -1,0 +1,46 @@
+{
+  "overall": {
+    "totalActiveDays": 99,
+    "firstKey": "2026-01-02",
+    "lastKey": "2026-04-30",
+    "overallPassRate": 55
+  },
+  "habits": {
+    "h_a1b2c3d4": {
+      "totalActiveDays": 99,
+      "passedDays": 32,
+      "passRate": 32,
+      "totalReps": 526,
+      "avgPerDay": "5.3",
+      "currentStreak": 0,
+      "longestStreak": 6
+    },
+    "h_e5f6g7h8": {
+      "totalActiveDays": 99,
+      "passedDays": 75,
+      "passRate": 76,
+      "totalReps": 159,
+      "avgPerDay": "1.6",
+      "currentStreak": 7,
+      "longestStreak": 10
+    },
+    "h_i9j0k1l2": {
+      "totalActiveDays": 99,
+      "passedDays": 50,
+      "passRate": 51,
+      "totalReps": 226,
+      "avgPerDay": "2.3",
+      "currentStreak": 3,
+      "longestStreak": 4
+    },
+    "h_late0001": {
+      "totalActiveDays": 52,
+      "passedDays": 34,
+      "passRate": 65,
+      "totalReps": 112,
+      "avgPerDay": "2.2",
+      "currentStreak": 2,
+      "longestStreak": 6
+    }
+  }
+}

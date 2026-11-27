@@ -1,0 +1,22 @@
+Hibi
+Copyright (c) Rishi Verma
+Licensed under the GNU Affero General Public License v3.0 (see LICENSE).
+
+Third-party components bundled with the app and the website:
+
+Fonts (SIL Open Font License 1.1; full texts in assets/fonts/)
+  - Lora, Copyright 2011 The Lora Project Authors
+  - Atkinson Hyperlegible Next, Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors
+  - Noto Sans JP, Copyright 2014-2021 Adobe. Only a subset of the glyphs
+    (kana, common kanji, Latin and punctuation) is included, with the weight
+    axis limited to 400-700.
+
+Flutter and Dart packages (permissive licences; full texts are shown in the
+app's generated licence data and in each package):
+  - Flutter SDK and Dart SDK, BSD-3-Clause, The Flutter and Dart Authors
+  - shared_preferences, share_plus, url_launcher: BSD-3-Clause, The Flutter Authors
+  - web: BSD-3-Clause, The Dart Authors
+  - file_picker: MIT, Miguel Ruivo
+
+The Ink design system (https://ink-design.riverma.com/) is the source of the
+visual rules this app follows.

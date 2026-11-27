@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="A pocket habit checklist: tally your day, see your streaks. Private, offline, open source.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Hibi">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#eeeeee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Hibi</title>
+  <style>
+    /* Paint the Ink ground before Flutter starts, so there is no flash. */
+    html, body { margin: 0; height: 100%; background: #eeeeee; color: #111111; }
+    @media (prefers-color-scheme: dark) { html, body { background: #111111; color: #eeeeee; } }
+    #boot { font: 500 18px/1.6 system-ui, sans-serif; padding: 24px; }
+  </style>
+</head>
+<body>
+  <noscript><p id="boot">Hibi needs JavaScript to run. It collects no data.</p></noscript>
+  <script src="install.js" defer></script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

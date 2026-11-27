@@ -9,9 +9,9 @@ What does this PR change, and why?
 
 ## Checklist
 - [ ] `CHANGELOG.md` updated (Keep a Changelog format)
-- [ ] Version string bumped in `index.html` footer **and** `sw.js` (`VERSION`)
+- [ ] Version bumped in `pubspec.yaml` and `appVersion` in `lib/src/strings.dart`
 - [ ] No new third-party / CDN requests
-- [ ] Tested locally over HTTP and offline (airplane mode)
+- [ ] `flutter analyze`, `flutter test` and `tool/check_rules.sh` pass
 - [ ] GitHub release cut if this is a major/minor bump
 
 ## Related issues

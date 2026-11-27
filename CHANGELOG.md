@@ -7,19 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.1] - 2026-07-10
+## [2.0.0] - Unreleased
 
 ### Added
-- Install helper: opening the app with `#install` (from apps.riverma.com) shows an install prompt or Add-to-Home-Screen guidance, so the launcher's Install button installs this app correctly.
+- Rewritten in Flutter: one codebase for the web, iOS and Android.
+- Ink design system (Paper and Night modes, optional full-range contrast).
+- Privacy policy page, iOS privacy manifest, Android and iOS release scripts.
+- Renamed to **Hibi** (日々, "day by day").
+- English, Japanese (日本語) and Romaji language modes, chosen in Settings.
+- Undo button for the last check-in; settings gear replaces the pencil.
+- Optional 10-week history grid under each habit, full width on the checklist and Statistics.
+- A habit's tick box and the grid turn green when the goal is met.
+- Settings Information section: version, license, source, privacy policy and website links.
 
-## [1.0.0] - 2026-07-10
+### Changed
+- Delete and import confirmations are shown in the page instead of browser dialogs.
+- The footer is gone; its links live in Settings → Information.
+- Tally marks are drawn crisply instead of with hand-drawn jitter.
 
-### Added
-- First independent release of Habits, extracted from `riverma.github.io` into its own repository and published at [habits.riverma.com](https://habits.riverma.com).
-- Installable **Progressive Web App**: web manifest, app icons, and a cache-first service worker so the app runs fully offline.
-- In-app footer with a privacy statement, version, and source/license link.
-- AGPL-3.0 license.
+### Compatible
+- This is a major release because the app was rewritten from scratch (new name, design and stack), not because data changed.
+- Backups (`riverma-habits-*.json`, version 1) import and export unchanged, and the web version reads data saved by the earlier static app.
 
 [Unreleased]: https://github.com/riverma/habits/compare/v1.0.1...HEAD
+[2.0.0]: https://github.com/riverma/habits/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/riverma/habits/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/riverma/habits/releases/tag/v1.0.0
